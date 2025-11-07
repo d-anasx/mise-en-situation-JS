@@ -1,3 +1,5 @@
+
+
 document.addEventListener('DOMContentLoaded', function() {
 
     /**
@@ -10,6 +12,25 @@ document.addEventListener('DOMContentLoaded', function() {
     // Ces références seront réutilisées dans plusieurs fonctions
     const invoiceTable = document.getElementById('invoiceTable').getElementsByTagName('tbody')[0];
     const invoiceTotal = document.getElementById('invoiceTotal');
+    let currentRow = 4;
+    let add_button = document.querySelector('.add-button');
+    add_button.onclick = addNewItem;
+
+
+
+    let tbody = document.querySelector('tbody');
+
+    let trs = tbody.querySelectorAll('tr');
+    trs.forEach( tr =>{
+
+        tr.addEventListener("change" , ()=> {updateItemTotal(tr) ; updateInvoiceTotal() } )
+        
+    })
+
+    tbody.querySelectorAll(".delete").forEach(b => {
+        b.addEventListener("click" , deleteItem )
+    })
+    
 
 
 
@@ -23,7 +44,15 @@ document.addEventListener('DOMContentLoaded', function() {
      * - Retourner le total calculé afin de pouvoir le réutiliser
      */
     function updateItemTotal(row) {
-       
+       let quantity = parseFloat (row.querySelector('.quantity').value);
+       let unit_price = parseFloat (row.querySelector('.unitPrice').value);
+       let item_Total = row.querySelector('.itemTotal');
+
+       let total = quantity * unit_price;
+        item_Total.textContent = total.toFixed(2);
+
+        return total;
+
     }
 
 
@@ -36,7 +65,15 @@ document.addEventListener('DOMContentLoaded', function() {
      * - Mettre à jour le texte de `invoiceTotal` avec la somme formatée en deux décimales
      */
     function updateInvoiceTotal() {
-       
+        let totalAll =0
+        trs = tbody.querySelectorAll('tr');
+        trs.forEach((tr) =>{
+         totalAll += updateItemTotal(tr)
+        
+    })
+    
+    console.log(totalAll.toFixed(2))
+    invoiceTotal.innerText = totalAll.toFixed(2)
     }
 
 
@@ -51,6 +88,29 @@ document.addEventListener('DOMContentLoaded', function() {
      * - Appeler updateInvoiceTotal pour recalculer le total global après l'ajout
      */
     function addNewItem() {
+
+        
+
+        let tr = document.createElement("tr")
+        tr.innerHTML = `
+            
+                <td>Article ${currentRow++}</td>
+                <td><input type="number" value="0" class="quantity" min="0"></td>
+                <td><input type="number" value="0" class="unitPrice" min="0" step="0.01"></td>
+                <td class="itemTotal">0</td>
+                <td class="delete"><a href="#">delete</a></td>
+            
+        `;
+
+    
+
+        invoiceTable.appendChild(tr) ;
+        tr.addEventListener("change" , ()=> {updateItemTotal(tr) ; updateInvoiceTotal() })
+        
+        tbody.querySelectorAll(".delete").forEach(b => {
+        b.addEventListener("click" , deleteItem )
+    })
+
         
 
     }
@@ -61,5 +121,15 @@ document.addEventListener('DOMContentLoaded', function() {
      * - Ajouter un bouton "Supprimer" sur chaque ligne
      * - Lorsque l'utilisateur clique dessus, retirer la ligne et recalculer le total via updateInvoiceTotal
      */
+
+    function deleteItem(row){
+        
+       tr = row.target.parentElement.parentElement;
+      
+       
+        tbody.removeChild(tr)
+        updateInvoiceTotal()
+       
+    }
  
 });
